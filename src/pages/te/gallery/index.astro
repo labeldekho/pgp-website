@@ -1,0 +1,8 @@
+---
+import GalleryPage from '@/components/pages/GalleryPage.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t } from '@/i18n/utils';
+---
+<BaseLayout locale="te" title={t('te', 'gallery')}>
+  <GalleryPage locale="te" />
+</BaseLayout>

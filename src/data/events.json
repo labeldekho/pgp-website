@@ -1,0 +1,44 @@
+[
+  {
+    "id": "evt-sample-001",
+    "start_date": "2027-01-13",
+    "end_date": "2027-01-16",
+    "time": "",
+    "title_te": "[నమూనా] సంక్రాంతి పండుగ",
+    "title_en": "[Sample] Sankranti festival",
+    "description_te": "[నమూనా] భోగి, సంక్రాంతి, కనుమ పండుగలు మూడు రోజులు గ్రామంలో జరుగుతాయి.",
+    "description_en": "[Sample] Three-day Sankranti celebrations including Bhogi, Sankranti and Kanuma.",
+    "place_te": "గ్రామం అంతటా",
+    "place_en": "Throughout the village",
+    "photo": "",
+    "show": "yes"
+  },
+  {
+    "id": "evt-sample-002",
+    "start_date": "2026-12-20",
+    "end_date": "2026-12-20",
+    "time": "18:00",
+    "title_te": "[నమూనా] గ్రామ యువజన సమావేశం",
+    "title_en": "[Sample] Village youth meeting",
+    "description_te": "[నమూనా] గ్రామ యువకుల సమావేశం పంచాయతీ కార్యాలయంలో సాయంత్రం 6 గంటలకు.",
+    "description_en": "[Sample] Youth meeting at the panchayat office at 6 PM.",
+    "place_te": "పంచాయతీ కార్యాలయం",
+    "place_en": "Panchayat office",
+    "photo": "",
+    "show": "yes"
+  },
+  {
+    "id": "evt-sample-003",
+    "start_date": "2027-03-14",
+    "end_date": "2027-03-14",
+    "time": "",
+    "title_te": "[నమూనా] హోలీ పండుగ",
+    "title_en": "[Sample] Holi festival",
+    "description_te": "[నమూనా] హోలీ పండుగ గ్రామంలో సంతోషంగా జరుపుకుందాం.",
+    "description_en": "[Sample] Holi celebrations in the village.",
+    "place_te": "గ్రామం అంతటా",
+    "place_en": "Throughout the village",
+    "photo": "",
+    "show": "yes"
+  }
+]

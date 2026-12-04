@@ -1,0 +1,38 @@
+[
+  {
+    "name_te": "[నమూనా] శ్రీ వేంకటేశ్వర స్వామి దేవాలయం",
+    "name_en": "[Sample] Sri Venkateswara Swamy Temple",
+    "type": "temple",
+    "description_te": "[నమూనా] గ్రామంలోని ప్రధాన దేవాలయం. ప్రతి శనివారం ప్రత్యేక పూజలు.",
+    "description_en": "[Sample] The main temple in the village. Special prayers every Saturday.",
+    "timings": "6:00 - 12:00, 16:00 - 20:00",
+    "map_link": "",
+    "photo": "",
+    "order": 1,
+    "show": "yes"
+  },
+  {
+    "name_te": "[నమూనా] ప్రాథమిక పాఠశాల",
+    "name_en": "[Sample] Primary school",
+    "type": "school",
+    "description_te": "[నమూనా] 1 నుండి 5 వరకు తరగతులు.",
+    "description_en": "[Sample] Classes 1 to 5.",
+    "timings": "9:00 - 16:00",
+    "map_link": "",
+    "photo": "",
+    "order": 2,
+    "show": "yes"
+  },
+  {
+    "name_te": "[నమూనా] గ్రామ చెరువు",
+    "name_en": "[Sample] Village lake",
+    "type": "lake",
+    "description_te": "[నమూనా] గ్రామానికి నీటి వనరు.",
+    "description_en": "[Sample] The village water source.",
+    "timings": "",
+    "map_link": "",
+    "photo": "",
+    "order": 3,
+    "show": "yes"
+  }
+]

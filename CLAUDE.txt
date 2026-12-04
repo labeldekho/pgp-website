@@ -1,0 +1,13 @@
+# pgp-website
+
+Website for the village of Pedda Govinda Palli. **Read `Spec.txt` first.** It is the source of truth for scope, architecture and the delivery plan.
+
+Key constraints:
+- **Maintainers are non-technical.** All content comes from a Google Sheet and a Google Drive folder. Editors never touch code or GitHub.
+- **Hosting:** static site on GitHub Pages, free. Bilingual, Telugu first and English second.
+- **Content:** never invent facts about the village (history, population, people, phone numbers). Use clearly marked sample content until real content is provided.
+- **Privacy:** no personal phone numbers or photos of people without consent.
+- **Secrets:** never commit them. Tokens go in GitHub Actions secrets or Apps Script properties.
+- **Community site:** not an official panchayat site. Do not use government emblems.
+
+Work through the phases in Spec.txt §11 in order. Raise any open questions from §13 that block the current phase.

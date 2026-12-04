@@ -1,0 +1,57 @@
+[
+  {
+    "category": "emergency",
+    "name_te": "అత్యవసర సేవలు (108)",
+    "name_en": "Emergency services (108)",
+    "role": "",
+    "phone": "108",
+    "hours": "24/7",
+    "address": "",
+    "order": 1,
+    "show": "yes"
+  },
+  {
+    "category": "emergency",
+    "name_te": "పోలీసు (100)",
+    "name_en": "Police (100)",
+    "role": "",
+    "phone": "100",
+    "hours": "24/7",
+    "address": "",
+    "order": 2,
+    "show": "yes"
+  },
+  {
+    "category": "emergency",
+    "name_te": "అగ్నిమాపక సేవలు (101)",
+    "name_en": "Fire services (101)",
+    "role": "",
+    "phone": "101",
+    "hours": "24/7",
+    "address": "",
+    "order": 3,
+    "show": "yes"
+  },
+  {
+    "category": "village",
+    "name_te": "[నమూనా] పంచాయతీ కార్యాలయం",
+    "name_en": "[Sample] Panchayat office",
+    "role": "",
+    "phone": "",
+    "hours": "",
+    "address": "",
+    "order": 10,
+    "show": "yes"
+  },
+  {
+    "category": "village",
+    "name_te": "[నమూనా] ప్రాథమిక పాఠశాల",
+    "name_en": "[Sample] Primary school",
+    "role": "",
+    "phone": "",
+    "hours": "",
+    "address": "",
+    "order": 11,
+    "show": "yes"
+  }
+]

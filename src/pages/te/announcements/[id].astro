@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
+import { loadContent, activeAnnouncements } from '@/content/loader';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = () => {
+  const { announcements } = loadContent();
+  return announcements.map((a) => ({ params: { id: a.id } }));
+};
+
+const { id } = Astro.params;
+const locale = 'te';
+const { announcements } = loadContent();
+const ann = announcements.find((a) => a.id === id);
+
+const TODAY = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })).toISOString().split('T')[0];
+const isExpired = ann?.expires_on ? ann.expires_on < TODAY : false;
+const title = ann ? localizedField(ann, 'title', locale) : '';
+---
+
+<BaseLayout locale={locale} title={title}>
+  <div class="container section">
+    {ann ? (
+      <>
+        {isExpired && (
+          <p class="expired-notice">{t(locale, 'expired')}</p>
+        )}
+        <div class="detail-meta">
+          {ann.pinned === 'yes' && <span class="badge badge--pinned">{t(locale, 'pinned')}</span>}
+          <span class="badge badge--category">{ann.category}</span>
+          <time datetime={ann.date}>{formatDate(ann.date, locale)}</time>
+        </div>
+        <h1>{localizedField(ann, 'title', locale)}</h1>
+        <div class="detail-body">
+          {localizedField(ann, 'body', locale).split('\n\n').map((p) => <p>{p}</p>)}
+        </div>
+        {ann.photo && <img src={ann.photo} alt={title} class="detail-photo" loading="lazy" />}
+        <a href={localePath('announcements/', locale)} class="back-link">&larr; {t(locale, 'backToAnnouncements')}</a>
+      </>
+    ) : (
+      <p class="empty-state">{t(locale, 'noContent')}</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .expired-notice {
+    background: var(--color-turmeric);
+    color: var(--color-text);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-md);
+    font-weight: 500;
+  }
+
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-md);
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  h1 { margin-bottom: var(--space-lg); }
+
+  .detail-body {
+    max-width: 65ch;
+    margin-bottom: var(--space-lg);
+  }
+
+  .detail-body p {
+    margin-bottom: var(--space-md);
+  }
+
+  .detail-photo {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: var(--space-md);
+    font-size: 0.9rem;
+  }
+</style>

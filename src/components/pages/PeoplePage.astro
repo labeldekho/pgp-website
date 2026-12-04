@@ -1,0 +1,67 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField } from '@/i18n/utils';
+import { loadContent } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { people } = loadContent();
+---
+
+<div class="container section">
+  <h1>{t(locale, 'people')}</h1>
+
+  {people.length > 0 ? (
+    <div class="people-grid">
+      {people.map((person) => (
+        <article class="card person-card">
+          {person.photo && (
+            <img src={person.photo} alt={person.name} class="person-card__photo" loading="lazy" />
+          )}
+          <h2 class="person-card__name">{person.name}</h2>
+          <p class="person-card__title">{localizedField(person, 'title', locale)}</p>
+          {localizedField(person, 'story', locale) && (
+            <p class="person-card__story">{localizedField(person, 'story', locale)}</p>
+          )}
+        </article>
+      ))}
+    </div>
+  ) : (
+    <p class="empty-state">{t(locale, 'noPeople')}</p>
+  )}
+</div>
+
+<style>
+  .people-grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .people-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .person-card__photo {
+    width: 100%;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-sm);
+  }
+
+  .person-card__name {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .person-card__title {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .person-card__story {
+    font-size: 0.95rem;
+    max-width: 65ch;
+  }
+</style>

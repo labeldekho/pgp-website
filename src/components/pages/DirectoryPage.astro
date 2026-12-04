@@ -1,0 +1,98 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField } from '@/i18n/utils';
+import { loadContent, visibleRows, sortedByOrder } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { directory } = loadContent();
+
+const entries = sortedByOrder(visibleRows(directory));
+
+const grouped = new Map<string, typeof entries>();
+for (const e of entries) {
+  const cat = e.category || 'other';
+  if (!grouped.has(cat)) grouped.set(cat, []);
+  grouped.get(cat)!.push(e);
+}
+
+const categoryOrder = ['emergency', 'village'];
+const sortedGroups = Array.from(grouped.entries()).sort((a, b) => {
+  const ai = categoryOrder.indexOf(a[0]);
+  const bi = categoryOrder.indexOf(b[0]);
+  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+});
+---
+
+<div class="container section">
+  <h1>{t(locale, 'directory')}</h1>
+
+  {sortedGroups.map(([category, items]) => (
+    <section class="dir-group">
+      <h2 class="dir-group__title">{category}</h2>
+      <div class="dir-list">
+        {items.map((entry) => (
+          <div class="card dir-entry">
+            <div class="dir-entry__name">
+              <strong>{localizedField(entry, 'name', locale)}</strong>
+              {entry.role && <span class="dir-entry__role">{entry.role}</span>}
+            </div>
+            {entry.phone && (
+              <a href={`tel:${entry.phone}`} class="dir-entry__phone">
+                {entry.phone}
+              </a>
+            )}
+            {entry.hours && <span class="dir-entry__meta">{entry.hours}</span>}
+            {entry.address && <span class="dir-entry__meta">{entry.address}</span>}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .dir-group {
+    margin-bottom: var(--space-xl);
+  }
+
+  .dir-group__title {
+    text-transform: capitalize;
+  }
+
+  .dir-list {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .dir-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .dir-entry__name {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .dir-entry__role {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .dir-entry__phone {
+    font-weight: 600;
+    font-size: 1.1rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .dir-entry__meta {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+</style>

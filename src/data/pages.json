@@ -1,0 +1,32 @@
+[
+  {
+    "page": "about",
+    "section": "intro",
+    "heading_te": "[నమూనా] మా గ్రామం గురించి",
+    "heading_en": "[Sample] About our village",
+    "text_te": "[నమూనా] పెద్ద గోవింద పల్లి ఒక అందమైన గ్రామం. ఈ గ్రామంలో సుమారు వంద కుటుంబాలు నివసిస్తున్నాయి. వ్యవసాయం ప్రధాన వృత్తి.",
+    "text_en": "[Sample] Pedda Govinda Palli is a beautiful village. About a hundred families live in this village. Agriculture is the main occupation.",
+    "order": 1,
+    "show": "yes"
+  },
+  {
+    "page": "history",
+    "section": "history",
+    "heading_te": "[నమూనా] చరిత్ర",
+    "heading_en": "[Sample] History",
+    "text_te": "[నమూనా] ఈ గ్రామం చాలా పురాతనమైనది. గ్రామ చరిత్ర గురించి మరిన్ని వివరాలు త్వరలో అందుబాటులో ఉంటాయి.",
+    "text_en": "[Sample] This village has a long history. More details about the village history will be available soon.",
+    "order": 2,
+    "show": "yes"
+  },
+  {
+    "page": "how_to_reach",
+    "section": "directions",
+    "heading_te": "[నమూనా] ఎలా చేరుకోవాలి",
+    "heading_en": "[Sample] How to reach",
+    "text_te": "[నమూనా] సమీప రైల్వే స్టేషన్ మరియు బస్ స్టేషన్ వివరాలు త్వరలో అందుబాటులో ఉంటాయి.",
+    "text_en": "[Sample] Details about the nearest railway station and bus station will be available soon.",
+    "order": 3,
+    "show": "yes"
+  }
+]

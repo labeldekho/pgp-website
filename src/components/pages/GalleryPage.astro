@@ -1,0 +1,87 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
+import { loadContent, visibleRows } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { gallery } = loadContent();
+
+const visible = visibleRows(gallery);
+
+const albums = new Map<string, { id: string; name: string; date: string; photos: typeof visible }>();
+for (const item of visible) {
+  const id = item.album_id;
+  if (!albums.has(id)) {
+    albums.set(id, { id, name: item.album, date: item.album_date || '', photos: [] });
+  }
+  albums.get(id)!.photos.push(item);
+}
+
+const sortedAlbums = Array.from(albums.values()).sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<div class="container section">
+  <h1>{t(locale, 'gallery')}</h1>
+
+  {sortedAlbums.length > 0 ? (
+    <div class="album-grid">
+      {sortedAlbums.map((album) => (
+        <a href={localePath(`gallery/${album.id}/`, locale)} class="card album-card">
+          {album.photos[0]?.photo && (
+            <img src={album.photos[0].photo} alt={album.name} class="album-card__cover" loading="lazy" />
+          )}
+          <h2 class="album-card__title">{album.name}</h2>
+          <p class="album-card__meta">
+            {album.date && formatDate(album.date, locale)}
+            {album.photos.length > 0 && ` · ${album.photos.length} ${t(locale, 'photos')}`}
+          </p>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <p class="empty-state">{t(locale, 'noGallery')}</p>
+  )}
+</div>
+
+<style>
+  .album-grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .album-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 1024px) {
+    .album-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .album-card {
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .album-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .album-card__cover {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-sm);
+  }
+
+  .album-card__title {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .album-card__meta {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+</style>

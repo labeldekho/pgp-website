@@ -1,0 +1,91 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField } from '@/i18n/utils';
+import { loadContent, visibleRows, sortedByOrder } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { places } = loadContent();
+
+const visiblePlaces = sortedByOrder(visibleRows(places));
+
+const grouped = new Map<string, typeof visiblePlaces>();
+for (const p of visiblePlaces) {
+  const type = p.type || 'other';
+  if (!grouped.has(type)) grouped.set(type, []);
+  grouped.get(type)!.push(p);
+}
+---
+
+<div class="container section">
+  <h1>{t(locale, 'places')}</h1>
+
+  {visiblePlaces.length > 0 ? (
+    Array.from(grouped.entries()).map(([type, items]) => (
+      <section class="place-group">
+        <h2 class="place-group__type">{type}</h2>
+        <div class="place-grid">
+          {items.map((place) => (
+            <article class="card place-card">
+              {place.photo && (
+                <img src={place.photo} alt={localizedField(place, 'name', locale)} class="place-card__photo" loading="lazy" />
+              )}
+              <h3>{localizedField(place, 'name', locale)}</h3>
+              <p class="card__body">{localizedField(place, 'description', locale)}</p>
+              {place.timings && (
+                <p class="place-card__meta">{t(locale, 'timings')}: {place.timings}</p>
+              )}
+              {place.map_link && (
+                <a href={place.map_link} class="place-card__link" target="_blank" rel="noopener noreferrer">
+                  {t(locale, 'directions')} &rarr;
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  ) : (
+    <p class="empty-state">{t(locale, 'noPlaces')}</p>
+  )}
+</div>
+
+<style>
+  .place-group {
+    margin-bottom: var(--space-xl);
+  }
+
+  .place-group__type {
+    text-transform: capitalize;
+    margin-bottom: var(--space-md);
+  }
+
+  .place-grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .place-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .place-card__photo {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-sm);
+  }
+
+  .place-card__meta {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin-top: var(--space-sm);
+  }
+
+  .place-card__link {
+    display: inline-block;
+    margin-top: var(--space-sm);
+    font-size: 0.9rem;
+  }
+</style>

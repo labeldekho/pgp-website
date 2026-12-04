@@ -1,0 +1,20 @@
+[
+  {
+    "name_te": "[నమూనా] ప్రధాన మంత్రి ఆవాస్ యోజన",
+    "name_en": "[Sample] Pradhan Mantri Awas Yojana",
+    "who_te": "[నమూనా] ఆర్థికంగా బలహీన వర్గాలు",
+    "who_en": "[Sample] Economically weaker sections",
+    "where_to_apply": "[Sample] Panchayat office",
+    "link": "",
+    "show": "yes"
+  },
+  {
+    "name_te": "[నమూనా] రైతు బంధు",
+    "name_en": "[Sample] Rythu Bandhu",
+    "who_te": "[నమూనా] భూమి ఉన్న రైతులు",
+    "who_en": "[Sample] Farmers with land ownership",
+    "where_to_apply": "[Sample] Agriculture office",
+    "link": "",
+    "show": "yes"
+  }
+]

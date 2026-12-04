@@ -1,0 +1,68 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField } from '@/i18n/utils';
+import { loadContent, visibleRows } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { schemes } = loadContent();
+
+const visibleSchemes = visibleRows(schemes);
+---
+
+<div class="container section">
+  <h1>{t(locale, 'schemes')}</h1>
+
+  {visibleSchemes.length > 0 ? (
+    visibleSchemes.map((scheme) => (
+      <article class="card scheme-card">
+        <h2 class="scheme-card__name">{localizedField(scheme, 'name', locale)}</h2>
+        <dl class="scheme-card__details">
+          <dt>{t(locale, 'eligibility')}</dt>
+          <dd>{localizedField(scheme, 'who', locale)}</dd>
+          <dt>{t(locale, 'howToApply')}</dt>
+          <dd>{scheme.where_to_apply}</dd>
+        </dl>
+        {scheme.link && (
+          <a href={scheme.link} class="scheme-card__link" target="_blank" rel="noopener noreferrer">
+            {t(locale, 'officialLink')} &rarr;
+          </a>
+        )}
+      </article>
+    ))
+  ) : (
+    <p class="empty-state">{t(locale, 'noSchemes')}</p>
+  )}
+</div>
+
+<style>
+  .scheme-card {
+    margin-bottom: var(--space-md);
+  }
+
+  .scheme-card__name {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .scheme-card__details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-xs) var(--space-md);
+    font-size: 0.95rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .scheme-card__details dt {
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .scheme-card__details dd {
+    margin: 0;
+  }
+
+  .scheme-card__link {
+    font-size: 0.9rem;
+  }
+</style>

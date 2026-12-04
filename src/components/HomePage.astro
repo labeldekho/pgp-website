@@ -1,0 +1,198 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localePath, localizedField, formatDate } from '@/i18n/utils';
+import {
+  loadContent,
+  activeAnnouncements as getActiveAnnouncements,
+  upcomingEvents as getUpcomingEvents,
+  visibleRows,
+  sortedByOrder,
+} from '@/content/loader';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { settings, announcements, events, directory } = loadContent();
+
+const villageName = locale === 'te' ? settings.village_name_te : (settings.village_name_en || settings.village_name_te);
+const tagline = locale === 'te' ? settings.tagline_te : (settings.tagline_en || settings.tagline_te);
+
+const latestAnnouncements = getActiveAnnouncements(announcements, 3);
+const nextEvents = getUpcomingEvents(events, 3);
+const emergencyContacts = sortedByOrder(
+  visibleRows(directory).filter((d) => d.category === 'emergency')
+);
+
+---
+
+<div class="home">
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero__title">{villageName}</h1>
+      {tagline && <p class="hero__tagline">{tagline}</p>}
+      {settings.hero_photo && (
+        <img
+          src={settings.hero_photo}
+          alt={villageName}
+          class="hero__photo"
+          loading="eager"
+        />
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="quick-links">
+        {emergencyContacts.map((c) => (
+          c.phone ? (
+            <a href={`tel:${c.phone}`} class="quick-link">
+              {localizedField(c, 'name', locale)}
+            </a>
+          ) : null
+        ))}
+        {settings.map_link && (
+          <a href={settings.map_link} class="quick-link" target="_blank" rel="noopener noreferrer">
+            {t(locale, 'directions')}
+          </a>
+        )}
+        <a href={localePath('gallery/', locale)} class="quick-link">
+          {t(locale, 'gallery')}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col">
+      <div>
+        <div class="section__header">
+          <h2>{t(locale, 'latestAnnouncements')}</h2>
+          <a href={localePath('announcements/', locale)}>{t(locale, 'viewAll')} &rarr;</a>
+        </div>
+        {latestAnnouncements.length > 0 ? (
+          latestAnnouncements.map((ann) => (
+            <article class="card">
+              <div class="card__meta">
+                {ann.pinned === 'yes' && (
+                  <span class="badge badge--pinned">{t(locale, 'pinned')}</span>
+                )}
+                <span class="badge badge--category">{ann.category}</span>
+                <time datetime={ann.date}>{formatDate(ann.date, locale)}</time>
+              </div>
+              <h3 class="card__title">
+                <a href={localePath(`announcements/${ann.id}/`, locale)}>
+                  {localizedField(ann, 'title', locale)}
+                </a>
+              </h3>
+              <p class="card__body">{localizedField(ann, 'body', locale)}</p>
+            </article>
+          ))
+        ) : (
+          <p class="empty-state">{t(locale, 'noAnnouncements')}</p>
+        )}
+      </div>
+
+      <div>
+        <div class="section__header">
+          <h2>{t(locale, 'upcomingEvents')}</h2>
+          <a href={localePath('events/', locale)}>{t(locale, 'viewAll')} &rarr;</a>
+        </div>
+        {nextEvents.length > 0 ? (
+          nextEvents.map((evt) => (
+            <article class="card">
+              <div class="card__meta">
+                <time datetime={evt.start_date}>{formatDate(evt.start_date, locale)}</time>
+                {evt.time && <span>· {evt.time}</span>}
+              </div>
+              <h3 class="card__title">
+                <a href={localePath(`events/${evt.id}/`, locale)}>
+                  {localizedField(evt, 'title', locale)}
+                </a>
+              </h3>
+              <p class="card__body">{localizedField(evt, 'description', locale)}</p>
+              {localizedField(evt, 'place', locale) && (
+                <p class="card__place">{localizedField(evt, 'place', locale)}</p>
+              )}
+            </article>
+          ))
+        ) : (
+          <p class="empty-state">{t(locale, 'noEvents')}</p>
+        )}
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .hero {
+    padding: var(--space-xl) 0;
+    text-align: center;
+  }
+
+  .hero__title {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero__tagline {
+    color: var(--color-text-secondary);
+    font-size: 1.15rem;
+    margin-bottom: var(--space-lg);
+  }
+
+  .hero__photo {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-top: var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .hero__title {
+      font-size: 3rem;
+    }
+
+    .hero__photo {
+      max-height: 400px;
+    }
+  }
+
+  .card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-sm);
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .card__title {
+    margin-bottom: var(--space-sm);
+  }
+
+  .card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .card__title a:hover {
+    color: var(--color-primary);
+  }
+
+  .card__body {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .card__place {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin-top: var(--space-sm);
+  }
+</style>

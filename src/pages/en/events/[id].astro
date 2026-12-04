@@ -1,0 +1,81 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, localizedField, localePath, formatDateRange } from '@/i18n/utils';
+import { loadContent } from '@/content/loader';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = () => {
+  const { events } = loadContent();
+  return events.map((e) => ({ params: { id: e.id } }));
+};
+
+const { id } = Astro.params;
+const locale = 'en';
+const { events } = loadContent();
+const evt = events.find((e) => e.id === id);
+
+const title = evt ? localizedField(evt, 'title', locale) : '';
+
+function calendarUrl(e: typeof evt) {
+  if (!e) return '';
+  const start = e.start_date.replace(/-/g, '');
+  const end = e.end_date ? e.end_date.replace(/-/g, '') : start;
+  const name = encodeURIComponent(localizedField(e, 'title', locale));
+  const details = encodeURIComponent(localizedField(e, 'description', locale));
+  const location = encodeURIComponent(localizedField(e, 'place', locale));
+  if (e.time) {
+    const t = e.time.replace(':', '') + '00';
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${name}&dates=${start}T${t}/${start}T${t}&details=${details}&location=${location}`;
+  }
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${name}&dates=${start}/${end}&details=${details}&location=${location}`;
+}
+---
+
+<BaseLayout locale={locale} title={title}>
+  <div class="container section">
+    {evt ? (
+      <>
+        <div class="detail-meta">
+          <time>{formatDateRange(evt.start_date, evt.end_date, locale)}</time>
+          {evt.time && <span>· {evt.time}</span>}
+        </div>
+        <h1>{localizedField(evt, 'title', locale)}</h1>
+        <div class="detail-body">
+          {localizedField(evt, 'description', locale).split('\n\n').map((p) => <p>{p}</p>)}
+        </div>
+        {localizedField(evt, 'place', locale) && (
+          <p class="detail-place">{t(locale, 'where')}: {localizedField(evt, 'place', locale)}</p>
+        )}
+        {evt.photo && <img src={evt.photo} alt={title} class="detail-photo" loading="lazy" />}
+        <div class="detail-actions">
+          <a href={calendarUrl(evt)} class="cal-link" target="_blank" rel="noopener noreferrer">
+            {t(locale, 'addToCalendar')}
+          </a>
+          <a href={localePath('events/', locale)} class="back-link">&larr; {t(locale, 'backToEvents')}</a>
+        </div>
+      </>
+    ) : (
+      <p class="empty-state">{t(locale, 'noContent')}</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .detail-meta {
+    display: flex; align-items: center; gap: var(--space-sm);
+    margin-bottom: var(--space-md); font-size: 0.85rem; color: var(--color-text-secondary);
+  }
+  h1 { margin-bottom: var(--space-lg); }
+  .detail-body { max-width: 65ch; margin-bottom: var(--space-lg); }
+  .detail-body p { margin-bottom: var(--space-md); }
+  .detail-place { font-size: 0.95rem; color: var(--color-text-secondary); margin-bottom: var(--space-lg); }
+  .detail-photo { max-width: 100%; border-radius: var(--radius-md); margin-bottom: var(--space-lg); }
+  .detail-actions { display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; }
+  .cal-link {
+    display: inline-block; background: var(--color-primary); color: #fff;
+    padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm);
+    text-decoration: none; font-weight: 600; min-height: 44px;
+  }
+  .cal-link:hover { opacity: 0.9; color: #fff; }
+  .back-link { font-size: 0.9rem; }
+</style>

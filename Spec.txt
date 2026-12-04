@@ -1,0 +1,204 @@
+# Pedda Govinda Palli — Village Website · Specification
+
+| | |
+|---|---|
+| Repo name | `pgp-website` |
+| Status | Draft v0.1, awaiting answers to the open questions in §13 |
+| Hosting | GitHub Pages (free), custom domain optional |
+| Owner | Dr. Shaik Ahmad (technical owner) |
+| Last updated | 2026-12-01 |
+
+---
+
+## 1. Purpose
+
+A simple, fast, bilingual (Telugu + English) website for **Pedda Govinda Palli**. It should:
+
+1. Tell people about the village: history, temples and places, festivals and people.
+2. Give residents one trusted place for **announcements, events and important contacts**.
+3. Help people who left the village (in other cities or abroad) stay connected.
+
+**The key requirement: day-to-day updates are done by non-technical volunteers.** They must never touch code, GitHub or files. If a volunteer can fill in a Google Sheet or a Google Form on a phone, they can update the website.
+
+## 2. Audience
+
+| Who | Needs | Device / constraints |
+|---|---|---|
+| Residents | Announcements, events, phone numbers, schemes | Mid-range Android phone, often on 3G/4G, Telugu first |
+| Families living away (NRIs, other cities) | News, festival dates, photos, ways to contribute | Phone or desktop, English or Telugu |
+| Visitors | Where it is, how to get there, temples and places | Phone, Google Maps |
+| Volunteers (content editors) | Add or update content quickly | Phone; comfortable with WhatsApp and Google Sheets, **not** with GitHub |
+| Technical owner | Fix problems, change the design | Laptop, Git |
+
+## 3. Guiding principles
+
+1. **Editors only use Google tools.** All content lives in one Google Sheet plus one Google Drive folder for photos. No code, no GitHub account, no special app.
+2. **Nothing an editor does can break the site.** Bad rows are skipped and reported, never published half-broken.
+3. **Fast on a weak connection.** The home page loads under 300 KB on first visit, with no heavy frameworks, compressed images and lazy loading.
+4. **Telugu first, English second.** Every piece of content has a Telugu field and an optional English field. A language toggle remembers the choice.
+5. **Free to run.** The only possible cost is a domain name (about ₹700–1,200 a year).
+6. **The village owns it, not a person.** Accounts belong to a village organisation, with at least two administrators.
+7. **Privacy by default.** No personal mobile numbers or photos of children without consent (see §10).
+
+## 4. Architecture
+
+```
+ Volunteers (phone)                         Residents / visitors
+       │                                             ▲
+       ▼                                             │
+ ┌───────────────┐   ┌──────────────────┐   ┌─────────────────┐
+ │ Google Sheet  │   │ Google Drive     │   │  GitHub Pages   │
+ │ (all content) │   │ folder (photos)  │   │  static website │
+ └──────┬────────┘   └────────┬─────────┘   └────────▲────────┘
+        │  "Publish" menu      │                      │
+        │  (Apps Script) or    │                      │
+        │  every 6 h schedule  │                      │
+        ▼                      ▼                      │
+ ┌─────────────────────────────────────────────┐      │
+ │ GitHub Action: fetch sheet → validate rows  │──────┘
+ │ → download + compress photos → build site   │
+ └─────────────────────────────────────────────┘
+```
+
+- **Content source:** one Google Sheet, one tab per content type (§6). The Action reads it either as a published CSV or through the Sheets API with a read-only service account; the build phase picks one.
+- **Photos:** volunteers upload to a shared Google Drive folder and put the file link in the Sheet. At build time the Action downloads each photo, resizes it to 1600px and 480px wide, converts it to WebP, and commits nothing back. Photos are part of the built site only.
+- **Publishing:**
+  - A custom **"🌐 Publish website"** menu in the Sheet (Apps Script) starts the GitHub Action through `repository_dispatch`. The token lives in Apps Script properties and is never visible to editors.
+  - A scheduled run every 6 hours acts as a safety net.
+  - The site is live within about 2–3 minutes.
+- **The site itself is fully static:** HTML, CSS and a little JS. It never calls Google while a visitor browses, so it is fast, private (no Google tracking of visitors) and keeps working if the Sheet is unavailable.
+- **Recommended stack:** [Astro](https://astro.build) for static output, built-in i18n routes and image handling, with plain CSS and no client-side framework. Node 22. The new session may propose an alternative if it is simpler for this case.
+- **Build report:** each publish writes a "Publish log" tab back to the Sheet: time, success or failure, and the rows skipped with the reason (e.g. "Events row 14: date missing"). Editors fix problems there without asking anyone.
+
+### Why not alternatives
+
+| Option | Why not (for now) |
+|---|---|
+| Editing files on GitHub | Not usable by non-technical volunteers |
+| Decap / Sveltia CMS | Login on GitHub Pages needs an extra OAuth service; harder to support |
+| WordPress / Wix / Google Sites | Hosting costs or limited control; Google Sites is a possible fallback but looks generic and is weak at bilingual content |
+| Reading the Sheet live in the browser | Slower on weak networks, breaks if the Sheet changes, exposes the Sheet |
+
+## 5. Site map (pages)
+
+Each page exists in Telugu (`/te/...`, the default at `/`) and English (`/en/...`).
+
+| # | Page | Content | Source |
+|---|---|---|---|
+| 1 | **Home** | Village name + hero photo, latest 3 announcements, next 3 events, quick links (emergency numbers, map, gallery) | Sheet: `announcements`, `events`, `settings` |
+| 2 | **About the village** | History, geography, population, how to reach, Google Map embed | Sheet: `pages` (long text) |
+| 3 | **Temples & places** | Cards: photo, short description, timings, map link | Sheet: `places` |
+| 4 | **Festivals & events** | Upcoming (sorted by date) and past events; add-to-calendar link | Sheet: `events` |
+| 5 | **Announcements** | Notices: water, power, health camps, meetings; pinned items first; auto-expire | Sheet: `announcements` |
+| 6 | **Directory** | Panchayat office, school, health centre, police, ration shop, bus timings, emergency numbers (108, 100, 101) | Sheet: `directory` |
+| 7 | **Government schemes** | Scheme name, who is eligible, where to apply, official link | Sheet: `schemes` |
+| 8 | **Gallery** | Albums (e.g. "Sankranti 2027") with photo grids and a lightbox | Sheet: `gallery` + Drive |
+| 9 | **People & pride** | Achievers, elders' stories, people who served (only with consent) | Sheet: `people` |
+| 10 | **Contact / Share news** | Office address, map, a **Google Form** link for residents to send news or corrections | Sheet: `settings` |
+
+Global elements:
+- **Header:** village name and logo, language toggle (తెలుగు / English).
+- **Footer:** last-updated time, contact, "Share on WhatsApp" button.
+- **Emergency strip:** an optional red banner set in `settings`, e.g. "Cyclone warning: stay indoors".
+
+## 6. Content model (Google Sheet)
+
+One Sheet named **"PGP Website — Content"**. Row 1 holds the headers, and editors never rename headers. Every tab has a `show` column (`yes` / `no`) so a row can be hidden without deleting it. Columns ending `_te` are Telugu and `_en` English. When `_en` is empty, the English site falls back to the Telugu text.
+
+| Tab | Columns | Rules |
+|---|---|---|
+| `settings` | `key`, `value_te`, `value_en` | Keys such as `village_name`, `tagline`, `hero_photo`, `office_phone`, `map_link`, `emergency_banner`, `news_form_link` |
+| `announcements` | `date`, `title_te`, `title_en`, `body_te`, `body_en`, `category` (water/power/health/meeting/general), `pinned` (yes/no), `expires_on`, `photo`, `show` | Hidden automatically after `expires_on`. Newest first. |
+| `events` | `start_date`, `end_date`, `time`, `title_te`, `title_en`, `description_te`, `description_en`, `place`, `photo`, `show` | Past events move to the "Past" list automatically |
+| `places` | `name_te`, `name_en`, `type` (temple/school/lake/other), `description_te`, `description_en`, `timings`, `map_link`, `photo`, `order`, `show` | |
+| `directory` | `category`, `name_te`, `name_en`, `role`, `phone`, `hours`, `address`, `order`, `show` | Office or landline numbers preferred (§10) |
+| `schemes` | `name_te`, `name_en`, `who_te`, `who_en`, `where_to_apply`, `link`, `show` | `link` should be an official gov.in site |
+| `gallery` | `album`, `album_date`, `photo`, `caption_te`, `caption_en`, `show` | One row per photo; `photo` is a Drive link |
+| `people` | `name`, `title_te`, `title_en`, `story_te`, `story_en`, `photo`, `consent` (yes/no), `show` | **Published only when `consent = yes`** |
+| `pages` | `page` (about/history/how_to_reach), `section`, `heading_te`, `heading_en`, `text_te`, `text_en`, `order`, `show` | Long text; blank line = new paragraph |
+| `submissions` | Filled automatically by the Google Form | **Never published directly.** An editor copies approved items into the right tab. |
+| `publish_log` | Written by the build | Read-only for editors |
+
+The Sheet should also have:
+- **Data validation** with dropdowns for `show`, `pinned`, `category`, `type` and `consent`, plus date pickers for date columns.
+- **One example row per tab**, coloured grey and with `show = no`, as a template.
+- **An instructions tab, `📖 How to use`,** in simple Telugu and English with screenshots.
+
+## 7. Editor workflows (must each fit in under 5 minutes on a phone)
+
+1. **Post an announcement:** open the Sheet → `announcements` → fill a new row → menu **🌐 Publish website** → check the site in 3 minutes.
+2. **Add festival photos:**
+   1. Upload photos to the Drive folder `Gallery/2027-Sankranti`.
+   2. In `gallery`, add one row per photo with the album name and the Drive link. A helper menu, **"Add all photos from a folder"**, fills these rows automatically.
+   3. Publish.
+3. **Remove something wrong:** set `show = no` → Publish.
+4. **Emergency banner:** set `settings → emergency_banner` → Publish. Clear the value to remove it.
+5. **Resident sends news:** the resident fills the Google Form → the row appears in `submissions` → an editor reviews it and copies it to `announcements` → Publish.
+
+## 8. Design
+
+- **Look:** warm, simple and local. Earthy colours (paddy green, turmeric yellow, terracotta) on an off-white background, with large readable type. Avoid generic templates; a hand-drawn village map or a kolam/rangoli motif can serve as the visual signature.
+- **Typography:** Noto Sans Telugu or Ramabhadra for Telugu headings, Noto Sans for English. Body text at 18px or larger.
+- **Mobile first:** a single column on phones. Phone numbers are `tel:` links and places open in Google Maps with one tap.
+- **Accessibility:** WCAG AA contrast, alt text from captions, works without JS (except the gallery lightbox), keyboard navigable.
+- **Sharing:** every announcement and event has its own URL with Open Graph tags, so it previews nicely on WhatsApp.
+- **Performance budget:**
+  - Lighthouse mobile scores of 90 or more for Performance, Accessibility and SEO.
+  - Home page 300 KB or less on first load.
+  - Fonts subset to the needed characters.
+
+## 9. Accounts and governance
+
+| Item | Plan |
+|---|---|
+| GitHub | A free **organisation** (e.g. `peddagovindapalli`) that owns the `pgp-website` repo. At least 2 admins. |
+| Google | A dedicated Google account (e.g. `pgp.website@gmail.com`) that owns the Sheet, the Drive folder and the Form. Volunteers get **Editor** access to the Sheet and Drive folder only. |
+| Domain (optional) | Registered in the village organisation's name, auto-renew on, renewal reminders sent to 2 people |
+| Secrets | GitHub token in Apps Script properties; Google service-account key (if used) in GitHub Actions secrets. Never in the Sheet. |
+| Roles | **Admin** (technical owner + 1): code, accounts, recovery. **Editors** (3–5 volunteers): Sheet and Drive. **Reviewers**: approve `submissions`. |
+| Backup | The Sheet's version history, plus a weekly Action that saves the Sheet as CSV into a `backup` branch |
+
+## 10. Privacy and content rules
+
+- **Phone numbers:** publish office, landline or official numbers. A personal mobile number only with that person's written OK.
+- **Photos of people:** need consent. No identifiable photos of children without a parent's consent; prefer group or distant shots.
+- **The `people` tab:** published only when `consent = yes`.
+- **Not allowed on the site:** caste, religion-based targeting, political campaigning, land disputes or anything defamatory. Editors follow a one-page content policy in the `📖 How to use` tab.
+- **Analytics:** none by default. If needed later, use a privacy-friendly, cookieless counter such as GoatCounter. No Google Analytics.
+
+## 11. Delivery plan
+
+| Phase | Output | Done when |
+|---|---|---|
+| **0. Setup** | Repo, Astro skeleton, GitHub Pages deploy, bilingual routes | Empty site live at `<org>.github.io/pgp-website/` |
+| **1. Content pipeline** | Sheet template with all tabs, validation and the how-to tab; sheet-to-JSON fetch with validation and publish log | Editing a Sheet row and running the Action changes the site |
+| **2. Pages** | All 10 pages with design, using **placeholder content clearly marked "sample"** | Lighthouse budget met; works on a low-end Android |
+| **3. Photos** | Drive-to-WebP pipeline, gallery with lightbox, "add all photos from folder" helper | A 30-photo album publishes in under 5 min |
+| **4. Publish button** | Apps Script menu, `repository_dispatch`, publish log written back | A volunteer publishes from a phone without help |
+| **5. Handover** | Real content entered with villagers, a Telugu how-to guide, a 30-minute training for editors, optional custom domain | Two volunteers each complete workflows 1–4 alone |
+
+## 12. Acceptance criteria
+
+- [ ] A volunteer with only a phone can post an announcement and see it live within 5 minutes, without any GitHub access.
+- [ ] A row with a missing required field is skipped, and the reason appears in `publish_log`; the rest of the site still publishes.
+- [ ] Expired announcements and past events move automatically, with no editor action needed.
+- [ ] The Telugu and English toggle works on every page, and empty English text falls back to Telugu.
+- [ ] Lighthouse mobile scores are at least 90/90/90, and the home page is no more than 300 KB on first load.
+- [ ] No personal data is published from the `people` tab without `consent = yes`.
+- [ ] Two admins can recover every account, and no secret is stored in the Sheet or the repo.
+- [ ] Hosting cost is ₹0 (the domain is optional).
+
+## 13. Open questions (answer before or during Phase 0)
+
+1. **Location details:** district, mandal, PIN code, and the nearest town or railway station, for the About page and map.
+2. **Owner of the village accounts:** who is the second admin (panchayat office, a youth group, a trusted volunteer)?
+3. **Editors:** who will they be, and how many (3–5 recommended)?
+4. **Official status:** is this an official panchayat site, or a community site run by villagers? This changes the wording and what can be posted. Do not use government emblems unless it is official.
+5. **Domain:** do we want a domain such as `peddagovindapalli.in`, or stay on `github.io` for now?
+6. **Existing material:** are there history write-ups, old photos or existing WhatsApp groups or Facebook pages to link?
+7. **Donations:** should the site show a UPI QR for temple or festival funds? If yes, who is the account owner, and should it appear only as a QR or link with no on-site payment?
+8. **Languages:** are Telugu + English enough, or is Urdu or Hindi also needed?
+
+## 14. Out of scope (v1)
+
+User logins, comments, online payments, a mobile app, a news feed from social media, and any live chat.

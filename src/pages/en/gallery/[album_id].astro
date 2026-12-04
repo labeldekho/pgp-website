@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
+import { loadContent, visibleRows } from '@/content/loader';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = () => {
+  const { gallery } = loadContent();
+  const visible = visibleRows(gallery);
+  const albumIds = new Set(visible.map((g) => g.album_id));
+  return Array.from(albumIds).map((id) => ({ params: { album_id: id } }));
+};
+
+const { album_id } = Astro.params;
+const locale = 'en';
+const { gallery } = loadContent();
+const photos = visibleRows(gallery).filter((g) => g.album_id === album_id);
+const albumName = photos[0]?.album || '';
+const albumDate = photos[0]?.album_date || '';
+---
+
+<BaseLayout locale={locale} title={albumName}>
+  <div class="container section">
+    {photos.length > 0 ? (
+      <>
+        <h1>{albumName}</h1>
+        {albumDate && <p class="album-date">{formatDate(albumDate, locale)}</p>}
+        <div class="photo-grid">
+          {photos.map((item) => (
+            <figure class="photo-item">
+              <img src={item.photo} alt={localizedField(item, 'caption', locale)} loading="lazy" />
+              {localizedField(item, 'caption', locale) && (
+                <figcaption>{localizedField(item, 'caption', locale)}</figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+        <a href={localePath('gallery/', locale)} class="back-link">&larr; {t(locale, 'backToGallery')}</a>
+      </>
+    ) : (
+      <p class="empty-state">{t(locale, 'noContent')}</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  h1 { margin-bottom: var(--space-xs); }
+  .album-date { color: var(--color-text-secondary); margin-bottom: var(--space-lg); }
+  .photo-grid {
+    display: grid; gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+  @media (min-width: 768px) { .photo-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .photo-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .photo-item { margin: 0; }
+  .photo-item img {
+    width: 100%; height: 250px; object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  figcaption {
+    font-size: 0.85rem; color: var(--color-text-secondary);
+    padding: var(--space-xs) 0;
+  }
+  .back-link { display: inline-block; margin-top: var(--space-md); font-size: 0.9rem; }
+</style>

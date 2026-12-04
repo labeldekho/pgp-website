@@ -1,0 +1,98 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t } from '@/i18n/utils';
+import { loadContent } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { settings } = loadContent();
+
+const villageName = locale === 'te' ? settings.village_name_te : (settings.village_name_en || settings.village_name_te);
+---
+
+<div class="container section">
+  <h1>{t(locale, 'contactUs')}</h1>
+
+  <div class="contact-grid">
+    <section class="card contact-section">
+      <h2>{t(locale, 'officeAddress')}</h2>
+      <p>{villageName}</p>
+      {settings.office_phone && (
+        <p>
+          <a href={`tel:${settings.office_phone}`} class="contact-phone">
+            {settings.office_phone}
+          </a>
+        </p>
+      )}
+      {settings.map_link && (
+        <p>
+          <a href={settings.map_link} target="_blank" rel="noopener noreferrer">
+            {t(locale, 'directions')} &rarr;
+          </a>
+        </p>
+      )}
+    </section>
+
+    <section class="card contact-section">
+      <h2>{t(locale, 'shareNews')}</h2>
+      <p class="contact-desc">{t(locale, 'shareNewsDesc')}</p>
+      {settings.news_form_link ? (
+        <a
+          href={settings.news_form_link}
+          class="contact-form-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t(locale, 'shareNews')} &rarr;
+        </a>
+      ) : (
+        <p class="empty-state">
+          {locale === 'te' ? 'ఫారమ్ లింక్ త్వరలో అందుబాటులో ఉంటుంది' : 'Form link will be available soon'}
+        </p>
+      )}
+    </section>
+  </div>
+</div>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  @media (min-width: 768px) {
+    .contact-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .contact-section h2 {
+    margin-bottom: var(--space-md);
+  }
+
+  .contact-phone {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .contact-desc {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-md);
+    max-width: 50ch;
+  }
+
+  .contact-form-link {
+    display: inline-block;
+    background: var(--color-primary);
+    color: #fff;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    min-height: 44px;
+  }
+
+  .contact-form-link:hover {
+    opacity: 0.9;
+    color: #fff;
+  }
+</style>

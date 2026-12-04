@@ -1,0 +1,22 @@
+[
+  {
+    "name": "[Sample] Raju",
+    "title_te": "[నమూనా] గ్రామ పెద్ద",
+    "title_en": "[Sample] Village elder",
+    "story_te": "",
+    "story_en": "",
+    "photo": "",
+    "consent": "yes",
+    "show": "yes"
+  },
+  {
+    "name": "[Sample] Lakshmi",
+    "title_te": "[నమూనా] ఉపాధ్యాయురాలు",
+    "title_en": "[Sample] Teacher",
+    "story_te": "",
+    "story_en": "",
+    "photo": "",
+    "consent": "no",
+    "show": "yes"
+  }
+]

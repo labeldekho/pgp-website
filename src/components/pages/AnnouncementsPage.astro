@@ -1,0 +1,73 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
+import { loadContent, activeAnnouncements } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { announcements } = loadContent();
+
+const all = activeAnnouncements(announcements);
+---
+
+<div class="container section">
+  <h1>{t(locale, 'announcements')}</h1>
+
+  {all.length > 0 ? (
+    all.map((ann) => (
+      <article class="card ann-card">
+        <div class="ann-card__meta">
+          {ann.pinned === 'yes' && (
+            <span class="badge badge--pinned">{t(locale, 'pinned')}</span>
+          )}
+          <span class="badge badge--category">{ann.category}</span>
+          <time datetime={ann.date}>{formatDate(ann.date, locale)}</time>
+        </div>
+        <h2 class="ann-card__title">
+          <a href={localePath(`announcements/${ann.id}/`, locale)}>
+            {localizedField(ann, 'title', locale)}
+          </a>
+        </h2>
+        <p class="ann-card__body">{localizedField(ann, 'body', locale)}</p>
+      </article>
+    ))
+  ) : (
+    <p class="empty-state">{t(locale, 'noAnnouncements')}</p>
+  )}
+</div>
+
+<style>
+  .ann-card {
+    margin-bottom: var(--space-md);
+  }
+
+  .ann-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-sm);
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .ann-card__title {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .ann-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .ann-card__title a:hover {
+    color: var(--color-primary);
+  }
+
+  .ann-card__body {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    max-width: 65ch;
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField, localePath, formatDateRange } from '@/i18n/utils';
+import { loadContent, upcomingEvents, pastEvents } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { events } = loadContent();
+
+const upcoming = upcomingEvents(events);
+const past = pastEvents(events);
+---
+
+<div class="container section">
+  <h1>{t(locale, 'events')}</h1>
+
+  <section>
+    <h2>{t(locale, 'upcomingEvents')}</h2>
+    {upcoming.length > 0 ? (
+      upcoming.map((evt) => (
+        <article class="card evt-card">
+          <div class="evt-card__meta">
+            <time>{formatDateRange(evt.start_date, evt.end_date, locale)}</time>
+            {evt.time && <span>· {evt.time}</span>}
+          </div>
+          <h3 class="evt-card__title">
+            <a href={localePath(`events/${evt.id}/`, locale)}>
+              {localizedField(evt, 'title', locale)}
+            </a>
+          </h3>
+          <p class="evt-card__body">{localizedField(evt, 'description', locale)}</p>
+          {localizedField(evt, 'place', locale) && (
+            <p class="evt-card__place">{localizedField(evt, 'place', locale)}</p>
+          )}
+        </article>
+      ))
+    ) : (
+      <p class="empty-state">{t(locale, 'noEvents')}</p>
+    )}
+  </section>
+
+  {past.length > 0 && (
+    <section class="past-section">
+      <h2>{t(locale, 'pastEvents')}</h2>
+      {past.map((evt) => (
+        <article class="card evt-card evt-card--past">
+          <div class="evt-card__meta">
+            <time>{formatDateRange(evt.start_date, evt.end_date, locale)}</time>
+          </div>
+          <h3 class="evt-card__title">
+            <a href={localePath(`events/${evt.id}/`, locale)}>
+              {localizedField(evt, 'title', locale)}
+            </a>
+          </h3>
+        </article>
+      ))}
+    </section>
+  )}
+</div>
+
+<style>
+  .evt-card {
+    margin-bottom: var(--space-md);
+  }
+
+  .evt-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  .evt-card__title {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .evt-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .evt-card__title a:hover {
+    color: var(--color-primary);
+  }
+
+  .evt-card__body {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    max-width: 65ch;
+  }
+
+  .evt-card__place {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin-top: var(--space-sm);
+  }
+
+  .past-section {
+    margin-top: var(--space-2xl);
+    opacity: 0.8;
+  }
+
+  .evt-card--past {
+    padding: var(--space-sm) var(--space-md);
+  }
+</style>

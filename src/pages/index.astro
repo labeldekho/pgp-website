@@ -1,0 +1,25 @@
+---
+/**
+ * Root path serves Telugu content directly (works without JS).
+ * Canonical URL is /te/. If the visitor previously chose English,
+ * a small script redirects to /en/.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomePage from '@/components/HomePage.astro';
+
+const canonicalBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout locale="te">
+  <link slot="head" rel="canonical" href={`${canonicalBase}/te/`} />
+  <HomePage locale="te" />
+</BaseLayout>
+
+<script define:vars={{ base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+  try {
+    const lang = localStorage.getItem('pgp-lang');
+    if (lang === 'en') {
+      window.location.replace(base + '/en/');
+    }
+  } catch {}
+</script>

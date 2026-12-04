@@ -1,0 +1,48 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  message: string;
+  locale: Locale;
+}
+
+const { message, locale } = Astro.props;
+---
+
+{message && (
+  <div class="emergency-banner" role="alert">
+    <div class="container emergency-banner__inner">
+      <span class="emergency-banner__label">{t(locale, 'emergencyNotice')}</span>
+      <span>{message}</span>
+    </div>
+  </div>
+)}
+
+<style>
+  .emergency-banner {
+    background: var(--color-emergency);
+    color: #fff;
+    padding: var(--space-sm) 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .emergency-banner__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .emergency-banner__label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px var(--space-sm);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+</style>

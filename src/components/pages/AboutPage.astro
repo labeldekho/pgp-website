@@ -1,0 +1,53 @@
+---
+import type { Locale } from '@/i18n/utils';
+import { t, localizedField } from '@/i18n/utils';
+import { loadContent, visibleRows, sortedByOrder } from '@/content/loader';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { pages, settings } = loadContent();
+
+const sections = sortedByOrder(visibleRows(pages));
+const aboutSections = sections.filter((s) => s.page === 'about' || s.page === 'history' || s.page === 'how_to_reach');
+---
+
+<div class="container section">
+  <h1>{t(locale, 'about')}</h1>
+
+  {aboutSections.length > 0 ? (
+    aboutSections.map((section) => (
+      <section class="about-section">
+        <h2>{localizedField(section, 'heading', locale)}</h2>
+        {localizedField(section, 'text', locale).split('\n\n').map((para) => (
+          <p>{para}</p>
+        ))}
+      </section>
+    ))
+  ) : (
+    <p class="empty-state">{t(locale, 'noContent')}</p>
+  )}
+
+  {settings.map_link && (
+    <section class="about-section">
+      <a
+        href={settings.map_link}
+        class="quick-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t(locale, 'directions')}
+      </a>
+    </section>
+  )}
+</div>
+
+<style>
+  .about-section {
+    margin-bottom: var(--space-xl);
+  }
+
+  .about-section p {
+    margin-bottom: var(--space-md);
+    max-width: 65ch;
+  }
+</style>

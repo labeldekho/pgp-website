@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ann-sample-001",
+    "date": "2026-12-01",
+    "title_te": "[నమూనా] గ్రామ సభ సమావేశం",
+    "title_en": "[Sample] Village meeting",
+    "body_te": "[నమూనా] గ్రామ సభ సమావేశం డిసెంబర్ 15న పంచాయతీ కార్యాలయంలో జరుగుతుంది.",
+    "body_en": "[Sample] Village meeting will be held on December 15 at the panchayat office.",
+    "category": "meeting",
+    "pinned": "no",
+    "expires_on": "2027-01-01",
+    "photo": "",
+    "show": "yes"
+  },
+  {
+    "id": "ann-sample-002",
+    "date": "2026-11-28",
+    "title_te": "[నమూనా] నీటి సరఫరా నోటీసు",
+    "title_en": "[Sample] Water supply notice",
+    "body_te": "[నమూనా] డిసెంబర్ 5న ఉదయం 6 నుండి మధ్యాహ్నం 12 వరకు నీటి సరఫరా నిలిపివేయబడుతుంది.",
+    "body_en": "[Sample] Water supply will be disrupted on December 5 from 6 AM to 12 PM.",
+    "category": "water",
+    "pinned": "yes",
+    "expires_on": "2026-12-06",
+    "photo": "",
+    "show": "yes"
+  },
+  {
+    "id": "ann-sample-003",
+    "date": "2026-11-25",
+    "title_te": "[నమూనా] ఉచిత ఆరోగ్య శిబిరం",
+    "title_en": "[Sample] Free health camp",
+    "body_te": "[నమూనా] డిసెంబర్ 10న ప్రాథమిక ఆరోగ్య కేంద్రంలో ఉచిత ఆరోగ్య పరీక్షలు నిర్వహించబడతాయి.",
+    "body_en": "[Sample] Free health check-ups will be conducted at the primary health centre on December 10.",
+    "category": "health",
+    "pinned": "no",
+    "expires_on": "2026-12-11",
+    "photo": "",
+    "show": "yes"
+  }
+]
