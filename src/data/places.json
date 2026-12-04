@@ -7,7 +7,7 @@
     "description_en": "[Sample] The main temple in the village. Special prayers every Saturday.",
     "timings": "6:00 - 12:00, 16:00 - 20:00",
     "map_link": "",
-    "photo": "",
+    "photo": "sample-temple.jpg",
     "order": 1,
     "show": "yes"
   },
@@ -19,7 +19,7 @@
     "description_en": "[Sample] Classes 1 to 5.",
     "timings": "9:00 - 16:00",
     "map_link": "",
-    "photo": "",
+    "photo": "sample-school.jpg",
     "order": 2,
     "show": "yes"
   },
@@ -31,7 +31,7 @@
     "description_en": "[Sample] The village water source.",
     "timings": "",
     "map_link": "",
-    "photo": "",
+    "photo": "sample-lake.jpg",
     "order": 3,
     "show": "yes"
   }

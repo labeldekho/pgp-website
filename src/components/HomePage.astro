@@ -8,6 +8,7 @@ import {
   visibleRows,
   sortedByOrder,
 } from '@/content/loader';
+import { photoSm, photoLg, photoName } from '@/images/photos';
 
 interface Props {
   locale: Locale;
@@ -32,13 +33,22 @@ const emergencyContacts = sortedByOrder(
     <div class="container">
       <h1 class="hero__title">{villageName}</h1>
       {tagline && <p class="hero__tagline">{tagline}</p>}
-      {settings.hero_photo && (
-        <img
-          src={settings.hero_photo}
-          alt={villageName}
-          class="hero__photo"
-          loading="eager"
-        />
+      {settings.hero_photo && photoName(settings.hero_photo) && (
+        <picture>
+          <source
+            srcset={`${photoSm(photoName(settings.hero_photo))} 480w, ${photoLg(photoName(settings.hero_photo))} 1600w`}
+            sizes="(min-width: 768px) 1120px, 100vw"
+            type="image/webp"
+          />
+          <img
+            src={photoSm(photoName(settings.hero_photo))}
+            alt={villageName}
+            class="hero__photo"
+            loading="eager"
+            width="1600"
+            height="400"
+          />
+        </picture>
       )}
     </div>
   </section>

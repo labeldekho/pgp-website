@@ -2,6 +2,7 @@
 import type { Locale } from '@/i18n/utils';
 import { t, localizedField } from '@/i18n/utils';
 import { loadContent } from '@/content/loader';
+import { photoSm, photoName } from '@/images/photos';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -15,8 +16,8 @@ const { people } = loadContent();
     <div class="people-grid">
       {people.map((person) => (
         <article class="card person-card">
-          {person.photo && (
-            <img src={person.photo} alt={person.name} class="person-card__photo" loading="lazy" />
+          {person.photo && photoName(person.photo) && (
+            <img src={photoSm(photoName(person.photo))} alt={person.name} class="person-card__photo" loading="lazy" width="480" height="360" />
           )}
           <h2 class="person-card__name">{person.name}</h2>
           <p class="person-card__title">{localizedField(person, 'title', locale)}</p>

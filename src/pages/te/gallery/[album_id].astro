@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Lightbox from '@/components/Lightbox.astro';
 import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
 import { loadContent, visibleRows } from '@/content/loader';
+import { photoSm, photoLg, photoName } from '@/images/photos';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = () => {
@@ -25,15 +27,25 @@ const albumDate = photos[0]?.album_date || '';
       <>
         <h1>{albumName}</h1>
         {albumDate && <p class="album-date">{formatDate(albumDate, locale)}</p>}
-        <div class="photo-grid">
-          {photos.map((item) => (
-            <figure class="photo-item">
-              <img src={item.photo} alt={localizedField(item, 'caption', locale)} loading="lazy" />
-              {localizedField(item, 'caption', locale) && (
-                <figcaption>{localizedField(item, 'caption', locale)}</figcaption>
-              )}
-            </figure>
-          ))}
+        <div class="photo-grid" data-lightbox>
+          {photos.map((item) => {
+            const name = photoName(item.photo);
+            const cap = localizedField(item, 'caption', locale);
+            return name ? (
+              <figure class="photo-item">
+                <button
+                  type="button"
+                  class="photo-trigger"
+                  data-lg-src={photoLg(name)}
+                  data-caption={cap}
+                  aria-label={cap || albumName}
+                >
+                  <img src={photoSm(name)} alt={cap} loading="lazy" width="480" height="360" />
+                </button>
+                {cap && <figcaption>{cap}</figcaption>}
+              </figure>
+            ) : null;
+          })}
         </div>
         <a href={localePath('gallery/', locale)} class="back-link">&larr; {t(locale, 'backToGallery')}</a>
       </>
@@ -41,6 +53,7 @@ const albumDate = photos[0]?.album_date || '';
       <p class="empty-state">{t(locale, 'noContent')}</p>
     )}
   </div>
+  <Lightbox />
 </BaseLayout>
 
 <style>
@@ -53,7 +66,15 @@ const albumDate = photos[0]?.album_date || '';
   @media (min-width: 768px) { .photo-grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1024px) { .photo-grid { grid-template-columns: 1fr 1fr 1fr; } }
   .photo-item { margin: 0; }
-  .photo-item img {
+  .photo-trigger {
+    display: block; width: 100%; padding: 0; border: none;
+    background: none; cursor: pointer;
+  }
+  .photo-trigger:focus-visible {
+    outline: 2px solid var(--color-terracotta); outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .photo-trigger img {
     width: 100%; height: 250px; object-fit: cover;
     border-radius: var(--radius-sm);
   }

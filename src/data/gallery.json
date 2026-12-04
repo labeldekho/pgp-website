@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "album_id": "sankranti-2027",
+    "album": "సంక్రాంతి 2027",
+    "album_date": "2027-01-14",
+    "photo": "sample-festival.jpg",
+    "caption_te": "[నమూనా] భోగి మంటలు",
+    "caption_en": "[Sample] Bhogi bonfire",
+    "show": "yes"
+  },
+  {
+    "album_id": "sankranti-2027",
+    "album": "సంక్రాంతి 2027",
+    "album_date": "2027-01-14",
+    "photo": "sample-rangoli.jpg",
+    "caption_te": "[నమూనా] ముగ్గులు",
+    "caption_en": "[Sample] Rangoli designs",
+    "show": "yes"
+  },
+  {
+    "album_id": "village-places",
+    "album": "గ్రామ ప్రదేశాలు",
+    "album_date": "2026-11-01",
+    "photo": "sample-temple.jpg",
+    "caption_te": "[నమూనా] శ్రీ రామాలయం",
+    "caption_en": "[Sample] Sri Ramalayam temple",
+    "show": "yes"
+  },
+  {
+    "album_id": "village-places",
+    "album": "గ్రామ ప్రదేశాలు",
+    "album_date": "2026-11-01",
+    "photo": "sample-lake.jpg",
+    "caption_te": "[నమూనా] గ్రామ చెరువు",
+    "caption_en": "[Sample] Village lake",
+    "show": "yes"
+  },
+  {
+    "album_id": "village-places",
+    "album": "గ్రామ ప్రదేశాలు",
+    "album_date": "2026-11-01",
+    "photo": "sample-school.jpg",
+    "caption_te": "[నమూనా] ప్రాథమిక పాఠశాల",
+    "caption_en": "[Sample] Primary school",
+    "show": "yes"
+  }
+]

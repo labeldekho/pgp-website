@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { t, localizedField, localePath, formatDateRange } from '@/i18n/utils';
 import { loadContent } from '@/content/loader';
+import { photoSm, photoName } from '@/images/photos';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = () => {
@@ -46,7 +47,7 @@ function calendarUrl(e: typeof evt) {
         {localizedField(evt, 'place', locale) && (
           <p class="detail-place">{t(locale, 'where')}: {localizedField(evt, 'place', locale)}</p>
         )}
-        {evt.photo && <img src={evt.photo} alt={title} class="detail-photo" loading="lazy" />}
+        {evt.photo && photoName(evt.photo) && <img src={photoSm(photoName(evt.photo))} alt={title} class="detail-photo" loading="lazy" width="480" height="360" />}
         <div class="detail-actions">
           <a href={calendarUrl(evt)} class="cal-link" target="_blank" rel="noopener noreferrer">
             {t(locale, 'addToCalendar')}

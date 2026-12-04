@@ -1,0 +1,164 @@
+---
+---
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <div class="lightbox__backdrop"></div>
+  <div class="lightbox__content">
+    <button class="lightbox__nav lightbox__prev" aria-label="Previous photo">&lsaquo;</button>
+    <figure class="lightbox__figure">
+      <img class="lightbox__img" src="" alt="" />
+      <figcaption class="lightbox__caption"></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__next" aria-label="Next photo">&rsaquo;</button>
+  </div>
+  <button class="lightbox__close" aria-label="Close">&times;</button>
+  <div class="lightbox__counter" aria-live="polite"></div>
+</div>
+
+<style>
+  .lightbox {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox__backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+  }
+  .lightbox__content {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: var(--space-sm);
+    max-width: 95vw; max-height: 90vh;
+  }
+  .lightbox__figure {
+    margin: 0; text-align: center;
+    max-width: 90vw; max-height: 85vh;
+  }
+  .lightbox__img {
+    max-width: 90vw; max-height: 80vh;
+    object-fit: contain; border-radius: var(--radius-sm);
+  }
+  .lightbox__caption {
+    color: #ccc; font-size: 0.9rem;
+    padding: var(--space-sm) 0;
+  }
+  .lightbox__nav {
+    background: rgba(255,255,255,0.15); border: none;
+    color: #fff; font-size: 2.5rem; cursor: pointer;
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .lightbox__nav:hover { background: rgba(255,255,255,0.3); }
+  .lightbox__nav:focus-visible {
+    outline: 2px solid var(--color-turmeric); outline-offset: 2px;
+  }
+  .lightbox__close {
+    position: absolute; top: var(--space-md); right: var(--space-md);
+    background: rgba(255,255,255,0.15); border: none;
+    color: #fff; font-size: 2rem; cursor: pointer;
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .lightbox__close:hover { background: rgba(255,255,255,0.3); }
+  .lightbox__close:focus-visible {
+    outline: 2px solid var(--color-turmeric); outline-offset: 2px;
+  }
+  .lightbox__counter {
+    position: absolute; bottom: var(--space-md); left: 50%;
+    transform: translateX(-50%); color: #aaa; font-size: 0.85rem;
+    z-index: 2;
+  }
+
+  @media (max-width: 767px) {
+    .lightbox__nav { width: 40px; height: 40px; font-size: 2rem; }
+    .lightbox__content { gap: 2px; }
+  }
+</style>
+
+<script>
+  const lightbox = document.getElementById('lightbox')!;
+  const img = lightbox.querySelector('.lightbox__img') as HTMLImageElement;
+  const caption = lightbox.querySelector('.lightbox__caption')!;
+  const counter = lightbox.querySelector('.lightbox__counter')!;
+  const prevBtn = lightbox.querySelector('.lightbox__prev') as HTMLButtonElement;
+  const nextBtn = lightbox.querySelector('.lightbox__next') as HTMLButtonElement;
+  const closeBtn = lightbox.querySelector('.lightbox__close') as HTMLButtonElement;
+  const backdrop = lightbox.querySelector('.lightbox__backdrop')!;
+
+  let items: { src: string; alt: string }[] = [];
+  let current = 0;
+  let returnFocus: HTMLElement | null = null;
+
+  function show(index: number) {
+    current = index;
+    const item = items[current];
+    img.src = item.src;
+    img.alt = item.alt;
+    caption.textContent = item.alt;
+    counter.textContent = `${current + 1} / ${items.length}`;
+    prevBtn.style.visibility = current > 0 ? 'visible' : 'hidden';
+    nextBtn.style.visibility = current < items.length - 1 ? 'visible' : 'hidden';
+  }
+
+  function open(triggers: HTMLElement[], index: number) {
+    items = triggers.map((el) => ({
+      src: el.dataset.lgSrc || el.getAttribute('href') || '',
+      alt: el.dataset.caption || el.getAttribute('alt') || '',
+    }));
+    returnFocus = document.activeElement as HTMLElement;
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    show(index);
+    closeBtn.focus();
+  }
+
+  function close() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    returnFocus?.focus();
+  }
+
+  closeBtn.addEventListener('click', close);
+  backdrop.addEventListener('click', close);
+  prevBtn.addEventListener('click', () => { if (current > 0) show(current - 1); });
+  nextBtn.addEventListener('click', () => { if (current < items.length - 1) show(current + 1); });
+
+  lightbox.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && current > 0) show(current - 1);
+    else if (e.key === 'ArrowRight' && current < items.length - 1) show(current + 1);
+    else if (e.key === 'Tab') {
+      const focusable = [closeBtn, prevBtn, nextBtn].filter(
+        (el) => el.style.visibility !== 'hidden'
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Auto-bind gallery triggers
+  document.querySelectorAll('[data-lightbox]').forEach((container) => {
+    const triggers = Array.from(container.querySelectorAll('[data-lg-src]')) as HTMLElement[];
+    triggers.forEach((trigger, i) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        open(triggers, i);
+      });
+      trigger.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(triggers, i);
+        }
+      });
+    });
+  });
+</script>

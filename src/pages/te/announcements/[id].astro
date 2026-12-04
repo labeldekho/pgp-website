@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
 import { loadContent, activeAnnouncements } from '@/content/loader';
+import { photoSm, photoName } from '@/images/photos';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = () => {
@@ -35,7 +36,7 @@ const title = ann ? localizedField(ann, 'title', locale) : '';
         <div class="detail-body">
           {localizedField(ann, 'body', locale).split('\n\n').map((p) => <p>{p}</p>)}
         </div>
-        {ann.photo && <img src={ann.photo} alt={title} class="detail-photo" loading="lazy" />}
+        {ann.photo && photoName(ann.photo) && <img src={photoSm(photoName(ann.photo))} alt={title} class="detail-photo" loading="lazy" width="480" height="360" />}
         <a href={localePath('announcements/', locale)} class="back-link">&larr; {t(locale, 'backToAnnouncements')}</a>
       </>
     ) : (

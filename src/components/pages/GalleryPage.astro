@@ -2,6 +2,7 @@
 import type { Locale } from '@/i18n/utils';
 import { t, localizedField, localePath, formatDate } from '@/i18n/utils';
 import { loadContent, visibleRows } from '@/content/loader';
+import { photoSm, photoName } from '@/images/photos';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -26,18 +27,21 @@ const sortedAlbums = Array.from(albums.values()).sort((a, b) => b.date.localeCom
 
   {sortedAlbums.length > 0 ? (
     <div class="album-grid">
-      {sortedAlbums.map((album) => (
-        <a href={localePath(`gallery/${album.id}/`, locale)} class="card album-card">
-          {album.photos[0]?.photo && (
-            <img src={album.photos[0].photo} alt={album.name} class="album-card__cover" loading="lazy" />
-          )}
-          <h2 class="album-card__title">{album.name}</h2>
-          <p class="album-card__meta">
-            {album.date && formatDate(album.date, locale)}
-            {album.photos.length > 0 && ` · ${album.photos.length} ${t(locale, 'photos')}`}
-          </p>
-        </a>
-      ))}
+      {sortedAlbums.map((album) => {
+        const coverName = photoName(album.photos[0]?.photo || '');
+        return (
+          <a href={localePath(`gallery/${album.id}/`, locale)} class="card album-card">
+            {coverName && (
+              <img src={photoSm(coverName)} alt={album.name} class="album-card__cover" loading="lazy" width="480" height="360" />
+            )}
+            <h2 class="album-card__title">{album.name}</h2>
+            <p class="album-card__meta">
+              {album.date && formatDate(album.date, locale)}
+              {album.photos.length > 0 && ` · ${album.photos.length} ${t(locale, 'photos')}`}
+            </p>
+          </a>
+        );
+      })}
     </div>
   ) : (
     <p class="empty-state">{t(locale, 'noGallery')}</p>
