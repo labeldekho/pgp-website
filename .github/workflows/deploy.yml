@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [publish]
+  schedule:
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: read
@@ -31,6 +35,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Save build log
+        if: always()
+        run: |
+          if [ -f dist/build-log.json ]; then
+            echo "BUILD_LOG<<EOF" >> $GITHUB_ENV
+            cat dist/build-log.json >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+          fi
+
+    outputs:
+      trigger: ${{ github.event_name }}
 
   deploy:
     needs: build
