@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://peddagovindapalli.github.io',
+  site: 'https://labeldekho.github.io',
   base: '/pgp-website',
   i18n: {
     defaultLocale: 'te',
